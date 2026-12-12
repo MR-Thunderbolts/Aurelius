@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>Aurelius — Arquitectura Digital & Software</title>
+
+  <!-- Google Fonts: Oxygen & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Oxygen:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            atrum: '#08050d',
+            atrumDark: '#040207',
+            ostrum: '#1b0b2e',
+            bolinus: '#9d4edd',
+            bolinusLight: '#c77dff',
+            denario: '#eae5f3',
+            denarioDim: '#a79fb7',
+            aureo: '#e6b957'
+          },
+          fontFamily: {
+            sans: ['Oxygen', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Reset & Base */
+    html, body {
+      background-color: #08050d;
+      color: #eae5f3;
+      font-family: 'Oxygen', sans-serif;
+      overflow-x: hidden;
+      min-height: 100%;
+    }
+
+    /* Ambient radial glow background */
+    .hero-glow-bg {
+      background: radial-gradient(circle at 80% 50%, rgba(68, 20, 108, 0.38) 0%, rgba(27, 11, 46, 0.22) 35%, rgba(8, 5, 13, 0.95) 75%);
+    }
+
+    @media (max-width: 768px) {
+      .hero-glow-bg {
+        background: radial-gradient(circle at 60% 70%, rgba(76, 21, 120, 0.35) 0%, rgba(27, 11, 46, 0.25) 45%, rgba(8, 5, 13, 0.96) 80%);
+      }
+    }
+
+    /* Minimalist CTA glow button */
+    .btn-contact {
+      position: relative;
+      background: rgba(22, 10, 36, 0.55);
+      border: 1px solid rgba(168, 85, 247, 0.65);
+      box-shadow: 0 0 20px rgba(157, 78, 221, 0.28), inset 0 0 14px rgba(157, 78, 221, 0.12);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .btn-contact:hover, .btn-contact:focus-visible {
+      border-color: rgba(216, 140, 255, 0.9);
+      box-shadow: 0 0 35px rgba(199, 125, 255, 0.55), inset 0 0 20px rgba(199, 125, 255, 0.3);
+      transform: translateY(-2px);
+      color: #ffffff;
+    }
+
+    .btn-contact:active {
+      transform: translateY(0);
+      box-shadow: 0 0 15px rgba(199, 125, 255, 0.4);
+    }
+
+    /* Soft vertical bottom fade */
+    .mask-bottom-fade {
+      background: linear-gradient(to top, #08050d 0%, rgba(8, 5, 13, 0.8) 12%, transparent 45%);
+      pointer-events: none;
+    }
+
+    /* Mobile text readability gradient protection */
+    .mobile-scrim {
+      background: linear-gradient(to bottom, rgba(8, 5, 13, 0.85) 0%, rgba(8, 5, 13, 0.4) 40%, transparent 100%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body class="h-full flex flex-col justify-between selection:bg-bolinus selection:text-white relative">
+
+  <!-- Ambient lighting backdrop -->
+  <div class="fixed inset-0 hero-glow-bg pointer-events-none z-0"></div>
+
+  <!-- Interactive Matrix Canvas: Roman Columns -->
+  <canvas id="romanMatrixCanvas" class="fixed inset-0 w-full h-full z-10 pointer-events-auto touch-none"></canvas>
+
+  <!-- Bottom vignette fade for columns -->
+  <div class="fixed inset-x-0 bottom-0 h-48 mask-bottom-fade z-20"></div>
+
+  <!-- Top mobile text contrast overlay (only active on small screens) -->
+  <div class="fixed inset-x-0 top-0 h-64 mobile-scrim z-20 md:hidden"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="relative z-30 w-full pt-6 sm:pt-9 px-6 sm:px-12 lg:px-20 flex items-center justify-between">
+    <!-- Wordmark 'aurelius' -->
+    <a href="#" class="text-2xl sm:text-3xl font-bold tracking-tight text-white hover:opacity-90 transition-opacity focus:outline-none focus:ring-1 focus:ring-bolinus rounded-sm">
+      aurelius
+    </a>
+
+    <!-- Desktop Navigation Links -->
+    <nav class="hidden md:flex items-center space-x-9 text-sm text-denarioDim font-normal tracking-wide">
+      <a href="#proyectos" class="hover:text-white transition-colors duration-200">Proyectos</a>
+      <a href="#sobre-nosotros" class="hover:text-white transition-colors duration-200">Sobre nosotros</a>
+      <a href="#blog" class="hover:text-white transition-colors duration-200">Blog</a>
+    </nav>
+
+    <!-- Desktop Right 'Contacto' -->
+    <div class="hidden md:flex items-center">
+      <a href="#contacto" class="text-sm text-denarioDim hover:text-white transition-colors duration-200">
+        Contacto
+      </a>
+    </div>
+
+    <!-- Mobile Hamburger Toggle -->
+    <button id="mobileMenuBtn" aria-label="Abrir menú" class="md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-lg text-denario hover:text-white focus:outline-none focus:ring-1 focus:ring-bolinus bg-white/5 backdrop-blur-sm">
+      <span class="w-5 h-0.5 bg-current transition-all duration-300 -translate-y-1"></span>
+      <span class="w-5 h-0.5 bg-current transition-all duration-300"></span>
+      <span class="w-5 h-0.5 bg-current transition-all duration-300 translate-y-1"></span>
+    </button>
+  </header>
+
+  <!-- Mobile Dropdown Navigation -->
+  <div id="mobileDrawer" class="fixed inset-x-0 top-[76px] z-40 bg-atrum/95 backdrop-blur-xl border-b border-white/10 px-6 py-6 flex flex-col space-y-4 text-base font-normal tracking-wide text-denario transition-all duration-300 opacity-0 -translate-y-4 pointer-events-none md:hidden">
+    <a href="#proyectos" class="mobile-nav-link py-2 border-b border-white/5 hover:text-white">Proyectos</a>
+    <a href="#sobre-nosotros" class="mobile-nav-link py-2 border-b border-white/5 hover:text-white">Sobre nosotros</a>
+    <a href="#blog" class="mobile-nav-link py-2 border-b border-white/5 hover:text-white">Blog</a>
+    <a href="#contacto" class="mobile-nav-link py-2 text-bolinusLight hover:text-white font-medium">Contacto</a>
+  </div>
+
+  <!-- ==================== MAIN HERO CONTENT ==================== -->
+  <main class="relative z-30 flex-1 max-w-7xl mx-auto w-full px-6 sm:px-12 lg:px-20 flex items-center py-10 sm:py-16">
+    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      
+      <!-- Left Hero Text & CTA Button -->
+      <div class="lg:col-span-5 flex flex-col items-start pr-0 sm:pr-4 pt-4 sm:pt-0">
+        
+        <!-- Subtle interactive micro-hint -->
+        <div class="mb-4 inline-flex items-center space-x-2 text-[11px] font-mono tracking-widest uppercase text-denarioDim/60">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-bolinus animate-pulse"></span>
+          <span>Arquitectura & Código</span>
+        </div>
+
+        <p class="text-base sm:text-lg lg:text-[1.2rem] leading-[1.68] font-light text-denario max-w-md tracking-normal mb-8 sm:mb-10 text-left">
+          Nos sentamos contigo para entender el ADN de tu proyecto y entregarte un producto pulcro, eficiente y diseñado para resistir el paso del tiempo.
+        </p>
+
+        <!-- Signature Contoured Button with Purple Glow -->
+        <a href="#contacto" class="btn-contact inline-flex items-center justify-center px-8 py-3.5 rounded-lg text-xs tracking-widest uppercase font-medium text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-bolinus/60">
+          <span>CONTÁCTANOS</span>
+          <svg class="w-3.5 h-3.5 ml-2.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+          </svg>
+        </a>
+
+        <!-- Interaction Tip for mobile and desktop -->
+        <p class="mt-8 text-[11px] font-mono text-denarioDim/50 tracking-wide select-none">
+          <span class="hidden md:inline">✦ Mueve el cursor o haz clic en las columnas para iluminar el mosaico digital</span>
+          <span class="inline md:hidden">✦ Toca las columnas para emitir destellos de luz</span>
+        </p>
+      </div>
+
+      <!-- Right spacer for desktop (the columns canvas occupies this area visually) -->
+      <div class="hidden lg:block lg:col-span-7 h-96 pointer-events-none"></div>
+
+    </div>
+  </main>
+
+  <!-- ==================== JAVASCRIPT: INTERACTIVE MATRIX CANVAS ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Mobile Menu Toggle
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      let menuOpen = false;
+
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menuOpen = !menuOpen;
+          if (menuOpen) {
+            mobileDrawer.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            mobileDrawer.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+          } else {
+            mobileDrawer.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            mobileDrawer.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+          }
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+          link.addEventListener('click', () => {
+            menuOpen = false;
+            mobileDrawer.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            mobileDrawer.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+          });
+        });
+      }
+
+      // Matrix Columns Canvas
+      const canvas = document.getElementById('romanMatrixCanvas');
+      const ctx = canvas.getContext('2d', { alpha: true });
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let points = [];
+      let shineWaves = []; // Dynamic ripples / light scans
+
+      const pointer = {
+        x: -9999,
+        y: -9999,
+        targetX: -9999,
+        targetY: -9999,
+        active: false,
+        radius: 140
+      };
+
+      // Shimmer wave scheduler
+      let lastAmbientWave = 0;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.scale(dpr, dpr);
+
+        generateColumns();
+      }
+
+      window.addEventListener('resize', resize);
+
+      // Trigger a shining radiant wave at coordinates
+      function triggerShinePulse(x, y, maxRadius = 320, speed = 4.2) {
+        shineWaves.push({
+          x: x,
+          y: y,
+          radius: 0,
+          maxRadius: maxRadius,
+          speed: speed,
+          intensity: 1.0
+        });
+
+        // Limit concurrent waves for performance
+        if (shineWaves.length > 5) {
+          shineWaves.shift();
+        }
+      }
+
+      // Pointer events for desktop & touch
+      window.addEventListener('mousemove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      });
+
+      window.addEventListener('mouseleave', () => {
+        pointer.active = false;
+        pointer.x = -9999;
+        pointer.y = -9999;
+      });
+
+      // Pointer click / tap triggers radiant shine
+      window.addEventListener('pointerdown', (e) => {
+        const x = e.clientX;
+        const y = e.clientY;
+        pointer.x = x;
+        pointer.y = y;
+        triggerShinePulse(x, y, width < 768 ? 260 : 360, 5.5);
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          pointer.x = e.touches[0].clientX;
+          pointer.y = e.touches[0].clientY;
+          pointer.active = true;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        setTimeout(() => { pointer.active = false; }, 300);
+      });
+
+      // Procedural Column Matrix Generator
+      function generateColumns() {
+        points = [];
+        const isMobile = width < 768;
+        const isTablet = width >= 768 && width < 1024;
+
+        // Adaptive spatial distribution
+        // Mobile: 3 columns centered/right aligned in background with lowered opacity
+        // Desktop: Right hemisphere matching screenshot reference
+        let columnConfigs;
+
+        if (isMobile) {
+          columnConfigs = [
+            {
+              xRatio: 0.32,
+              topYRatio: 0.38,
+              radius: 22,
+              capitelScale: 0.72,
+              rows: 55,
+              cols: 14,
+              opacityMul: 0.55
+            },
+            {
+              xRatio: 0.64,
+              topYRatio: 0.32,
+              radius: 25,
+              capitelScale: 0.85,
+              rows: 62,
+              cols: 16,
+              opacityMul: 0.75
+            },
+            {
+              xRatio: 0.94,
+              topYRatio: 0.28,
+              radius: 28,
+              capitelScale: 0.92,
+              rows: 68,
+              cols: 18,
+              opacityMul: 0.65
+            }
+          ];
+        } else if (isTablet) {
+          columnConfigs = [
+            {
+              xRatio: 0.45,
+              topYRatio: 0.46,
+              radius: 28,
+              capitelScale: 0.9,
+              rows: 65,
+              cols: 16,
+              opacityMul: 0.75
+            },
+            {
+              xRatio: 0.70,
+              topYRatio: 0.38,
+              radius: 34,
+              capitelScale: 1.05,
+              rows: 75,
+              cols: 20,
+              opacityMul: 0.9
+            },
+            {
+              xRatio: 0.92,
+              topYRatio: 0.34,
+              radius: 38,
+              capitelScale: 1.15,
+              rows: 80,
+              cols: 22,
+              opacityMul: 0.85
+            }
+          ];
+        } else {
+          // Desktop / Large screen matching reference composition
+          columnConfigs = [
+            {
+              xRatio: 0.47,
+              topYRatio: 0.50,
+              radius: 35,
+              capitelScale: 0.95,
+              rows: 70,
+              cols: 18,
+              opacityMul: 0.85
+            },
+            {
+              xRatio: 0.69,
+              topYRatio: 0.43,
+              radius: 40,
+              capitelScale: 1.15,
+              rows: 82,
+              cols: 22,
+              opacityMul: 1.0
+            },
+            {
+              xRatio: 0.91,
+              topYRatio: 0.38,
+              radius: 46,
+              capitelScale: 1.25,
+              rows: 86,
+              cols: 24,
+              opacityMul: 0.9
+            }
+          ];
+        }
+
+        columnConfigs.forEach((col) => {
+          const centerX = width * col.xRatio;
+          const topY = height * col.topYRatio;
+          const shaftBottomY = height * 1.18;
+          const radius = col.radius;
+
+          // 1. Capitel: Ionic / Corinthian carved matrix of points
+          const capitelHeight = 68 * col.capitelScale;
+          const capitelLayers = 17;
+
+          for (let l = 0; l < capitelLayers; l++) {
+            const p = l / capitelLayers;
+            const cy = topY - capitelHeight * (1 - p);
+
+            // Shape silhouette profile: abacus, volute swell, echinus
+            let layerRadius = radius;
+            if (p < 0.28) {
+              layerRadius = radius * (1.68 - p * 0.9);
+            } else if (p < 0.65) {
+              layerRadius = radius * (1.42 + Math.sin((p - 0.28) * Math.PI) * 0.38);
+            } else {
+              layerRadius = radius * (1.12 + (1 - p) * 0.32);
+            }
+
+            const dotsInRing = Math.floor(col.cols * (layerRadius / radius) * 1.35);
+
+            for (let d = 0; d < dotsInRing; d++) {
+              const angle = (d / dotsInRing) * Math.PI * 2;
+              const sinA = Math.sin(angle);
+
+              // Render front hemisphere
+              if (sinA > -0.22) {
+                const px = Math.cos(angle) * layerRadius;
+                const pz = sinA * layerRadius;
+
+                const brightness = Math.max(0.12, (sinA + 0.3) / 1.3);
+                const isHighlight = Math.random() > 0.86;
+
+                // Color palette: deep violet, lilac, white, and subtle gold
+                let baseColor = isHighlight ? '#f7f0ff' : '#ba75ff';
+                if (Math.random() > 0.95) baseColor = '#fcd34d'; // Touch of Aureo gold
+
+                points.push({
+                  baseX: centerX + px,
+                  baseY: cy,
+                  currentX: centerX + px,
+                  currentY: cy,
+                  size: isHighlight ? 2.2 : 1.35,
+                  baseColor: baseColor,
+                  color: baseColor,
+                  alpha: brightness * (isHighlight ? 0.95 : 0.75) * col.opacityMul,
+                  currentAlpha: 0,
+                  noise: Math.random() * 100,
+                  shineBoost: 0
+                });
+              }
+            }
+          }
+
+          // 2. Shaft: Striated classical flutes with pixel matrix
+          const stepY = (shaftBottomY - topY) / col.rows;
+          const flutes = 14;
+
+          for (let r = 0; r < col.rows; r++) {
+            const py = topY + r * stepY;
+            const progress = r / col.rows;
+            const bottomAlphaFade = Math.max(0.04, 1 - Math.pow(progress, 1.7));
+
+            for (let c = 0; c < col.cols; c++) {
+              const normC = c / (col.cols - 1); // 0 to 1
+              const angle = Math.PI * normC;
+
+              // Flute ridge modulation
+              const fluteIndent = Math.cos(angle * flutes) * 2.6;
+              const curRadius = radius + fluteIndent;
+
+              const px = -Math.cos(angle) * curRadius;
+              const normal = Math.sin(angle); // Direct light falloff
+              const illumination = Math.pow(normal, 0.85);
+
+              const randVal = Math.random();
+              let dotColor = '#9d4edd';
+              let dotSize = 1.3;
+
+              if (randVal > 0.92) {
+                dotColor = '#fcf8ff'; // Radiant highlight
+                dotSize = 1.85;
+              } else if (randVal > 0.6) {
+                dotColor = '#c77dff';
+              } else if (randVal < 0.22) {
+                dotColor = '#6a0dad';
+                dotSize = 1.05;
+              }
+
+              // Occasional Aureo golden grain
+              if (randVal > 0.985) {
+                dotColor = '#f6d860';
+              }
+
+              points.push({
+                baseX: centerX + px,
+                baseY: py,
+                currentX: centerX + px,
+                currentY: py,
+                size: dotSize,
+                baseColor: dotColor,
+                color: dotColor,
+                alpha: illumination * bottomAlphaFade * 0.88 * col.opacityMul,
+                currentAlpha: 0,
+                noise: Math.random() * 100,
+                shineBoost: 0
+              });
+            }
+          }
+
+          // 3. Vertical Striations & Rain of Pixels (Bottom fade lines)
+          const lineCount = Math.floor(col.cols * 0.85);
+          for (let l = 0; l < lineCount; l++) {
+            const angle = Math.PI * (l / lineCount);
+            const lineX = centerX - Math.cos(angle) * radius;
+            const startY = topY + col.rows * stepY * 0.62;
+            const dotsInLine = 22;
+
+            for (let d = 0; d < dotsInLine; d++) {
+              const ly = startY + d * 15;
+              const lineFade = Math.max(0, 1 - d / dotsInLine);
+
+              if (Math.random() > 0.35) {
+                points.push({
+                  baseX: lineX + (Math.random() - 0.5) * 1.5,
+                  baseY: ly,
+                  currentX: lineX,
+                  currentY: ly,
+                  size: 0.9,
+                  baseColor: '#7b2cbf',
+                  color: '#7b2cbf',
+                  alpha: lineFade * 0.32 * col.opacityMul,
+                  currentAlpha: 0,
+                  noise: Math.random() * 50,
+                  shineBoost: 0
+                });
+              }
+            }
+          }
+        });
+      }
+
+      // Main 60 FPS Render Loop
+      let time = 0;
+
+      function render(timestamp) {
+        time = timestamp * 0.0015;
+
+        // Periodic ambient shimmer scanning through the marble columns
+        if (timestamp - lastAmbientWave > 3800) {
+          lastAmbientWave = timestamp;
+          // Trigger smooth sweeping wave across canvas
+          triggerShinePulse(
+            width * (0.35 + Math.random() * 0.55),
+            height * (0.3 + Math.random() * 0.4),
+            width < 768 ? 320 : 480,
+            3.6
+          );
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Smooth pointer tracking
+        if (pointer.active) {
+          pointer.targetX += (pointer.x - pointer.targetX) * 0.12;
+          pointer.targetY += (pointer.y - pointer.targetY) * 0.12;
+        } else {
+          pointer.targetX = -9999;
+          pointer.targetY = -9999;
+        }
+
+        // Advance dynamic shine pulses
+        for (let w = shineWaves.length - 1; w >= 0; w--) {
+          const wave = shineWaves[w];
+          wave.radius += wave.speed;
+          wave.intensity = 1.0 - (wave.radius / wave.maxRadius);
+
+          if (wave.radius >= wave.maxRadius || wave.intensity <= 0) {
+            shineWaves.splice(w, 1);
+          }
+        }
+
+        const pointCount = points.length;
+        const waveCount = shineWaves.length;
+        const pRadiusSq = pointer.radius * pointer.radius;
+
+        for (let i = 0; i < pointCount; i++) {
+          const pt = points[i];
+
+          // 1. Proximity shine & displacement from pointer/touch
+          let targetX = pt.baseX;
+          let targetY = pt.baseY;
+          let proximityShine = 0;
+
+          if (pointer.active) {
+            const dx = pointer.targetX - pt.baseX;
+            const dy = pointer.targetY - pt.baseY;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < pRadiusSq) {
+              const dist = Math.sqrt(distSq);
+              const factor = (1 - dist / pointer.radius);
+              
+              // Slight physical repulsion for kinetic feel
+              const angle = Math.atan2(dy, dx);
+              const push = factor * 8;
+              targetX -= Math.cos(angle) * push;
+              targetY -= Math.sin(angle) * push;
+
+              // Brightness pulse
+              proximityShine = factor * 1.5;
+            }
+          }
+
+          // 2. Ripple pulse collision from shining waves
+          let waveShine = 0;
+          for (let w = 0; w < waveCount; w++) {
+            const wave = shineWaves[w];
+            const wx = pt.baseX - wave.x;
+            const wy = pt.baseY - wave.y;
+            const dist = Math.sqrt(wx * wx + wy * wy);
+            const ringThickness = 55;
+            const diff = Math.abs(dist - wave.radius);
+
+            if (diff < ringThickness) {
+              const ringFactor = (1 - diff / ringThickness) * wave.intensity;
+              waveShine = Math.max(waveShine, ringFactor * 1.8);
+            }
+          }
+
+          // Combine shine energies and decay smoothly
+          const totalShine = Math.max(proximityShine, waveShine);
+          if (totalShine > pt.shineBoost) {
+            pt.shineBoost = totalShine;
+          } else {
+            pt.shineBoost *= 0.91; // Smooth decay
+          }
+
+          // 3. Subtle organic column respiration
+          const microBreathe = Math.sin(time * 1.8 + pt.noise) * 0.55;
+          targetY += microBreathe;
+
+          // Smooth coordinate interpolation
+          pt.currentX += (targetX - pt.currentX) * 0.12;
+          pt.currentY += (targetY - pt.currentY) * 0.12;
+
+          // Dynamic alpha calculation
+          const sparkle = Math.sin(time * 3 + pt.noise * 0.8) * 0.14;
+          let alpha = Math.max(0, Math.min(1, pt.alpha + sparkle + pt.shineBoost * 0.7));
+
+          // Draw Pixel / Mosaic Node
+          let drawSize = pt.size;
+          let drawColor = pt.baseColor;
+
+          if (pt.shineBoost > 0.25) {
+            drawSize = pt.size * (1 + pt.shineBoost * 0.5);
+            // Color transforms to brilliant radiant white-lavender
+            drawColor = pt.shineBoost > 0.8 ? '#ffffff' : '#f5e8ff';
+          }
+
+          ctx.fillStyle = drawColor;
+          ctx.globalAlpha = alpha;
+
+          // Glow shadow on brilliant shining nodes
+          if (pt.shineBoost > 0.4 || pt.size > 1.8) {
+            ctx.shadowColor = '#c77dff';
+            ctx.shadowBlur = Math.min(10, 4 + pt.shineBoost * 8);
+          } else {
+            ctx.shadowBlur = 0;
+          }
+
+          // Crisp square pixel matching mosaic aesthetic
+          ctx.fillRect(
+            pt.currentX - drawSize * 0.5,
+            pt.currentY - drawSize * 0.5,
+            drawSize,
+            drawSize
+          );
+        }
+
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(render);
+      }
+
+      // Initialize
+      resize();
+      requestAnimationFrame(render);
+    })();
+  </script>
+
+</body>
+</html>

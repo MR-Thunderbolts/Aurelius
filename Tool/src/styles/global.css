@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-atrum: #262626;
+  --color-denario: #DCD3FF;
+  --color-ostrum: #351B59;
+  --color-bolinus: #A57AFF;
+  --color-aureo: #D29510;
+
+  --atrum-80: rgba(38, 38, 38, 0.8);
+  --atrum-60: rgba(38, 38, 38, 0.6);
+  --atrum-40: rgba(38, 38, 38, 0.4);
+  --atrum-20: rgba(38, 38, 38, 0.2);
+
+  --bolinus-40: rgba(165, 122, 255, 0.4);
+  --bolinus-20: rgba(165, 122, 255, 0.2);
+
+  color-scheme: dark;
+  accent-color: #A57AFF;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-atrum);
+    color: var(--color-denario);
+    font-family: 'Oxygen', system-ui, sans-serif;
+    margin: 0;
+    padding: 0;
+    scrollbar-color: rgba(165, 122, 255, 0.6) #262626;
+  }
+
+  ::selection {
+    background-color: #351B59;
+    color: #DCD3FF;
+  }
+
+  :focus-visible {
+    outline: 2px solid #A57AFF;
+    outline-offset: 2px;
+  }
+}
+
+/* Range slider styling consistent with Aurelius palette + fallback */
+input[type='range'] {
+  accent-color: #A57AFF;
+  cursor: pointer;
+}
+
+@supports not (accent-color: #A57AFF) {
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 6px;
+    background: rgba(165, 122, 255, 0.2);
+    border-radius: 3px;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 14px;
+    width: 14px;
+    border-radius: 50%;
+    background: #A57AFF;
+    margin-top: -4px;
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 6px;
+    background: rgba(165, 122, 255, 0.2);
+    border-radius: 3px;
+  }
+
+  input[type='range']::-moz-range-thumb {
+    height: 14px;
+    width: 14px;
+    border-radius: 50%;
+    border: none;
+    background: #A57AFF;
+  }
+}
+
+/* Native dialog backdrop */
+dialog::backdrop {
+  background: rgba(38, 38, 38, 0.8);
+  backdrop-filter: blur(4px);
+}
